@@ -33,7 +33,7 @@ def Retrieve_from_database():
     return category_map, date_map
 
 #Build once. If a new item is added is added/deleted after the Hashmaps have been built, the diciontaries will not update and will need to be rebuilt
-category_map, date_map = Retrieve_from_database()
+category_map, date_map = Retrieve_from_database() # <- This line for rebuilding 
 
 def search_lost_items(category=None, date=None):
 
