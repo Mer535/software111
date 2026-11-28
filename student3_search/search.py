@@ -31,3 +31,31 @@ def Retrieve_from_database():
         date_map[date].append(item)
 
     return category_map, date_map
+
+#Build once. If a new item is added is added/deleted after the Hashmaps have been built, the diciontaries will not update and will need to be rebuilt
+category_map, date_map = Retrieve_from_database()
+
+def search_lost_items(category=None, date=None):
+
+    if category and date:
+
+        category_results = category_map.get(
+            category.strip().lower(), []
+        )
+
+        date_results = date_map.get(date, [])
+
+        date_ids = {item["id"] for item in date_results}
+
+        return [
+            item for item in category_results
+            if item["id"] in date_ids
+        ]
+
+    elif category:
+        return category_map.get(category.strip().lower(), [])
+
+    elif date:
+        return date_map.get(date, [])
+
+    return []
