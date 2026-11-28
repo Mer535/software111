@@ -1,3 +1,4 @@
+# Admin Dashboard & System Administration Module for FindIt NU
 import streamlit as st
 from database import query_all, query_one, execute
 from datetime import datetime
