@@ -1,3 +1,4 @@
+import streamlit as st
 import database as db
 
 def Retrieve_from_database():
@@ -59,3 +60,59 @@ def search_lost_items(category=None, date=None):
         return date_map.get(date, [])
 
     return []
+
+def show_search():
+
+    st.title("Search Lost Items")
+
+    rows = db.query_all("""
+        SELECT DISTINCT category
+        FROM items
+        WHERE item_type = 'Lost'
+          AND status = 'Open'
+    """)
+
+    categories = [row["category"] for row in rows]
+
+    dates = db.query_all("""
+        SELECT DISTINCT item_date
+        FROM items
+        WHERE item_type = 'Lost'
+          AND status = 'Open'
+        ORDER BY item_date DESC
+    """)
+
+    date_options = [row["item_date"] for row in dates]
+
+    selected_category = st.selectbox(
+        "Select Category",
+        ["All"] + categories
+    )
+
+    selected_date = st.selectbox(
+        "Select Date",
+        ["All"] + date_options
+    )
+
+    category = None if selected_category == "All" else selected_category
+    date = None if selected_date == "All" else selected_date
+
+    if st.button("Search"):
+
+        results = search_lost_items(category, date)
+
+        if results:
+
+            st.success(f"Found {len(results)} matching items!")
+
+            for item in results:
+
+                with st.expander(item["title"]):
+
+                    st.write("Category:", item["category"])
+                    st.write("Description:", item["description"])
+                    st.write("Location:", item["location"])
+                    st.write("Date:", item["item_date"])
+
+        else:
+            st.warning("No matching lost items found.")

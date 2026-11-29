@@ -1,5 +1,8 @@
 import streamlit as st
 from database import init_db
+
+init_db()
+
 from student1_auth.auth import show_auth_page, logout_user
 from student1_auth.profile import show_profile
 from student2_items.reporting import show_reporting
@@ -133,7 +136,7 @@ hr { border-color: #E1E9F0; }
 </style>
 """, unsafe_allow_html=True)
 
-init_db()
+# init_db()
 
 st.markdown("""
 <div class="findit-brand">
