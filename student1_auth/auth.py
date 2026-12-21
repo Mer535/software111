@@ -89,4 +89,9 @@ def show_auth_page():
                 st.error("Passwords do not match.")
             else:
                 ok, message = register_user(username, full_name, email, phone, password)
-                (st.success if ok else st.error)(message)
+                if ok:
+                    # Log the new user in automatically, no separate login needed
+                    login_user(username, password)
+                    st.rerun()
+                else:
+                    st.error(message)
