@@ -1,6 +1,6 @@
 import streamlit as st
 import database as db
-
+from student3_search.matching import get_matches
 
 def build_maps():
     """Build category and date HashMaps from the current open reports."""
@@ -30,10 +30,24 @@ def search_items(items, category_map, date_map, item_type=None, category=None, d
 
     return results
 
+def show_my_matches():
+    """Possible matches for the logged-in user's open reports."""
+    mine = db.query_all("SELECT id, title FROM items WHERE user_id = ? AND status = 'Open'",
+                        (st.session_state["user"]["id"],))
+
+    st.subheader("Possible matches for my reports")
+    found_any = False
+    for report in mine:
+        for match in get_matches(report["id"]):
+            found_any = True
+            st.info(f"Your report '{report['title']}' may match #{match['id']} "
+                    f"{match['title']} · {match['location']} · {match['item_date']}")
+    if not found_any:
+        st.caption("No possible matches yet.")
 
 def show_search():
     st.title("Search Items")
-
+    show_my_matches()
     # Rebuilt on every rerun, so new and deleted reports show up right away
     items, category_map, date_map = build_maps()
 
